@@ -1,0 +1,27 @@
+I tried pruning 20% of Google's Gemma 4 to shrink it for laptops and phones.
+
+It dropped ARC-Easy by 16 points just to save 6% of weight memory.
+
+So I threw weight pruning out and attacked the real long-context bottleneck instead: the KV cache.
+
+Meet Gemma 4 Emma — an open-weight build of google/gemma-4-E2B-it (Apache 2.0) that keeps 100% of its 5.11B parameters and cuts global KV memory 10.1× on Apple Silicon.
+
+How it works:
+One donor layer (L14) stores a single Walsh-Hadamard rotated cache packed to 4-bit keys and 3-bit values.
+Layers 4 and 9 read it through lightweight Dual-Subspace Adapters.
+Layers 19, 24, 29, and 34 attend directly to the packed cache on Metal.
+
+Measured on an Apple M1 Max (4-bit MLX, 2.35 GB on disk):
+• 31,047 tokens: global KV dropped from 183.00 MB to 18.11 MB (164.89 MB saved per session)
+• 128K context (projected): total KV drops from 774.00 MB to 65.00 MB (11.9×)
+• Zero-shot accuracy (100-item ARC-Easy & HellaSwag): 65% avg vs 63% stock (55% when pruned)
+• Short-prompt decode: 115.7 tok/s vs 114.1 tok/s stock
+
+The real tradeoff:
+At 31K tokens, quantized donor reads decode at 44.2 tok/s vs 83.6 tok/s for stock (with 2,619 tok/s prefill). For local multi-file coding sessions and on-device apps, trading top-end decode speed for 10× more context headroom in RAM is worth it.
+
+Ships with Python MLX inference, a native Swift package (EmmaMLX) for macOS 14+ and iOS 17+, and PyTorch training + benchmark scripts.
+
+Links to the Hugging Face weights and GitHub repo are in the first comment.
+
+For those running local LLMs on Macs or mobile devices — are you hitting weight limits first, or KV cache limits on long sessions?
