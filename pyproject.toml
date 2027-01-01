@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemma4-emma"
+version = "0.1.0"
+description = "Gemma 4 Emma — Long-context edge Gemma 4 with 1-layer LastKV sharing and TurboQuant+ 4-bit/3-bit packed KV cache."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.48",
+    "safetensors>=0.4",
+    "pyyaml>=6.0",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+train = [
+    "datasets>=3.0",
+    "accelerate>=1.0",
+]
+mlx = [
+    "mlx-lm>=0.20",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gemma4_emma*"]

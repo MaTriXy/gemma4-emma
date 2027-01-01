@@ -1,0 +1,31 @@
+{
+  "limit": 100,
+  "device": "mps",
+  "distill_dataset": "HuggingFaceH4/ultrachat_200k (train_sft, 160 steps, kl_weight=1.0, ce_weight=0.1)",
+  "arms": {
+    "0. Baseline (Full-KV)": {
+      "arc_easy": {
+        "accuracy": 77.0,
+        "correct": 77,
+        "total": 100
+      },
+      "hellaswag": {
+        "accuracy": 49.0,
+        "correct": 49,
+        "total": 100
+      }
+    },
+    "3. Emma (Prune+LastKV+TQ43)": {
+      "arc_easy": {
+        "accuracy": 61.0,
+        "correct": 61,
+        "total": 100
+      },
+      "hellaswag": {
+        "accuracy": 49.0,
+        "correct": 49,
+        "total": 100
+      }
+    }
+  }
+}

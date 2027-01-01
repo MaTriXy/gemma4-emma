@@ -1,0 +1,16 @@
+{
+  "source": "outputs/gemma4_e2b_it_emma_bundle",
+  "force_full_kv": false,
+  "tasks": {
+    "arc_easy": {
+      "accuracy": 61.0,
+      "correct": 61,
+      "total": 100
+    },
+    "hellaswag": {
+      "accuracy": 49.0,
+      "correct": 49,
+      "total": 100
+    }
+  }
+}

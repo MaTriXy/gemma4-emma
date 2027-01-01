@@ -1,0 +1,16 @@
+{
+  "source": "google/gemma-4-E2B-it",
+  "force_full_kv": true,
+  "tasks": {
+    "arc_easy": {
+      "accuracy": 77.0,
+      "correct": 77,
+      "total": 100
+    },
+    "hellaswag": {
+      "accuracy": 49.0,
+      "correct": 49,
+      "total": 100
+    }
+  }
+}

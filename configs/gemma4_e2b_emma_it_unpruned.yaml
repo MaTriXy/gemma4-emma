@@ -1,0 +1,41 @@
+# Gemma 4 Emma IT (E2B) — Unpruned 12x KV-Compressed Edge Model (Option A)
+# Keeps 100% of Gemma 4 E2B weights intact (prune_keep_ratio: 1.0) while
+# applying 1-donor LastKV (L14) + TurboQuant+ 4-bit K / 3-bit V donor compression.
+
+run_name: "gemma4_e2b_it_emma_unpruned_tq43"
+model_id: "google/gemma-4-E2B-it"
+torch_dtype: "bfloat16"
+output_dir: "outputs"
+
+dataset: "HuggingFaceH4/ultrachat_200k"
+dataset_split: "train_sft"
+dataset_field: "messages"
+max_train_chunks: 512
+seq_len: 1024
+batch_size: 1
+
+prune_keep_ratio: 1.0       # No weight pruning -> preserve full ARC-Easy / reasoning accuracy!
+calib_batches: 0
+
+lastkv:
+  chunk_size: 256
+  sink_tokens: 4
+  donor_layer_idx: null     # auto-select L14 on Gemma 4 E2B
+  cross_head: false
+  turboquant:
+    enabled: true
+    k_bits: 4
+    v_bits: 3
+    use_hadamard: true
+
+train:
+  lr_backbone: 1.5e-4
+  lr_adapters: 5.0e-4
+  weight_decay: 0.01
+  max_steps: 160
+  warmup_steps: 16
+  grad_accum: 4
+  kl_weight: 1.0
+  ce_weight: 0.1
+  deep_chunk_weight: 4.0
+  bf16: true

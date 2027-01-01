@@ -1,0 +1,79 @@
+{
+  "device": "mps",
+  "model": "google/gemma-4-E2B-it",
+  "config": {
+    "prune_keep_ratio": 0.8,
+    "seq_len": 1024,
+    "chunk_size": 256,
+    "distill_steps": 50,
+    "max_new_tokens": 32
+  },
+  "arms": [
+    {
+      "arm": "0. Baseline (Full-KV)",
+      "params": 5105346080,
+      "weight_mb": 9739.67,
+      "ppl": 252.4593,
+      "donor_layer": 14,
+      "kv_32k_mb": 198.0,
+      "kv_128k_mb": 774.0,
+      "prefill_ms": 449.1,
+      "decode_tps": 2.89
+    },
+    {
+      "arm": "1. Pruned (Full-KV)",
+      "params": 4797163040,
+      "weight_mb": 9151.86,
+      "ppl": 967.7754,
+      "donor_layer": 14,
+      "kv_32k_mb": 198.0,
+      "kv_128k_mb": 774.0,
+      "prefill_ms": 430.07,
+      "decode_tps": 3.35
+    },
+    {
+      "arm": "2. Pruned + LastKV",
+      "params": 4797163040,
+      "weight_mb": 9151.86,
+      "ppl": 34.3004,
+      "donor_layer": 14,
+      "kv_32k_mb": 71.016,
+      "kv_128k_mb": 263.016,
+      "prefill_ms": 403.68,
+      "decode_tps": 11.2
+    },
+    {
+      "arm": "3. Emma (Prune+LastKV+TQ43)",
+      "params": 4797163040,
+      "weight_mb": 9151.86,
+      "ppl": 35.1824,
+      "donor_layer": 14,
+      "kv_32k_mb": 21.516,
+      "kv_128k_mb": 65.016,
+      "prefill_ms": 273.08,
+      "decode_tps": 26.23
+    }
+  ],
+  "samples": {
+    "prompt": "Explain in two sentences why KV cache compression matters for running large language models on edge devices.",
+    "arm0_baseline": "KV cache compression is crucial for edge devices because it significantly reduces the memory footprint of the key-value cache, allowing larger language models to run with limited on-",
+    "arm3_emma": "For large language models, the primary benefit of compression is to reduce the memory footprint required for storing the model weights and to enable faster inference on devices with limited resources"
+  },
+  "mlx_4bit_check": {
+    "mlx_dir": "outputs/emma_e2b_mlx_check/mlx_4bit",
+    "q_bits": 4,
+    "mlx_size_mb": 2348.95,
+    "donor_layer": 14,
+    "num_adapters": 2,
+    "turboquant": {
+      "enabled": true,
+      "k_bits": 4,
+      "v_bits": 3,
+      "use_hadamard": true,
+      "norm_eps": 1e-06
+    },
+    "export_and_convert_s": 24.1,
+    "generate_s": 5.19,
+    "sample_output": "KV cache compression is vital for running large language models on devices with limited memory, such as those found on mobile devices or edge devices. Without it, the model"
+  }
+}

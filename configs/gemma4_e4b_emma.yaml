@@ -1,0 +1,35 @@
+# Gemma 4 Emma (E4B) — Triple-Compressed Edge Model
+# 20% structured MLP pruning + 1-donor LastKV (global layers -> 1) + TurboQuant+ (4-bit K / 3-bit V)
+
+run_name: "gemma4_e4b_emma_tq43"
+model_id: "google/gemma-4-E4B"
+torch_dtype: "bfloat16"
+output_dir: "outputs"
+
+seq_len: 2048
+batch_size: 1
+prune_keep_ratio: 0.80
+calib_batches: 16
+
+lastkv:
+  chunk_size: 512
+  sink_tokens: 4
+  donor_layer_idx: null
+  cross_head: false
+  turboquant:
+    enabled: true
+    k_bits: 4
+    v_bits: 3
+    use_hadamard: true
+
+train:
+  lr_backbone: 1.5e-4
+  lr_adapters: 5.0e-4
+  weight_decay: 0.01
+  max_steps: 3000
+  warmup_steps: 100
+  grad_accum: 4
+  kl_weight: 1.0
+  ce_weight: 0.25
+  deep_chunk_weight: 4.0
+  bf16: true
